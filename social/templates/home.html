@@ -1,0 +1,158 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>MiniSocial</title>
+
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+<img class="logo" src="https://th.bing.com/th/id/OIG1.O.QP1Z7lKguBHZvzvzlI?pid=ImgGn">
+
+MiniSocial
+
+</div>
+
+<div class="container">
+
+<div class="feed">
+
+<div class="card">
+
+<form method="POST">
+{% csrf_token %}
+
+<textarea name="content" placeholder="Share something..."></textarea>
+
+<a href="/follow/{{user.id}}/">
+
+<h3>Suggested People</h3>
+
+<div class="suggestion-grid">
+
+{% for item in suggestions %}
+
+<div class="suggest-card">
+
+<img class="profile-pic" src="{{ item.user.profile.profile_pic }}">
+
+<p>{{ item.user.username }}</p>
+
+<a href="/follow/{{ item.user.id }}/">
+
+{% if item.is_following %}
+<button class="follow-btn followed">Followed</button>
+{% else %}
+<button class="follow-btn">Follow</button>
+{% endif %}
+
+</a>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</a>
+
+</form>
+
+</div>
+
+
+{% for post in posts %}
+
+<div class="card">
+
+<div style="display:flex;gap:10px;align-items:center">
+
+<img class="profile-pic" src="https://i.pinimg.com/474x/65/1c/6d/651c6da502353948bdc929f02da2b8e0.jpg?nii=t">
+
+<a href="https://i.pinimg.com/474x/65/1c/6d/651c6da502353948bdc929f02da2b8e0.jpg?nii=t">
+
+<b>{{post.user.username}}</b>
+
+</a>
+
+</div>
+
+<p>{{post.content}}</p>
+
+<span class="like-btn" data-id="{{ post.id }}" onclick="likePost(this)">❤️</span>
+
+<span id="likes{{ post.id }}">{{ post.like_set.count }}</span>
+
+<h4>Comments</h4>
+
+{% for comment in post.comment_set.all %}
+
+<p><b>{{comment.user.username}}</b>: {{comment.text}}</p>
+
+{% endfor %}
+
+<form action="/comment/{{post.id}}/" method="POST">
+
+{% csrf_token %}
+
+<input name="text" placeholder="Add comment">
+
+<button class="follow-btn">Comment</button>
+
+</form>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<div class="sidebar">
+
+<h3>Notifications</h3>
+
+<div class="card notifications">
+
+{% for note in notifications %}
+
+<p>{{note.message}}</p>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+function likePost(element){
+
+const id = element.getAttribute("data-id");
+
+fetch(`/like/${id}/`)
+.then(response => response.json())
+.then(data => {
+
+document.getElementById("likes"+id).innerText = data.likes;
+
+});
+
+}
+
+</script>
+
+</body>
+
+</html>
